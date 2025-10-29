@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>フラッシュカード 自動表示</title>
+<style>
+  body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+  .card { font-size: 48px; margin: 50px; }
+  #startBtn { font-size: 24px; padding: 10px 20px; }
+  #formLink a { font-size: 24px; color: blue; text-decoration: underline; }
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  @media screen and (max-width: 600px) {
+    body { font-size: 1.4rem; }
+    .card { font-size: 12vw; }
+    #startBtn, #formLink a { font-size: 5vw; }
+  }
+</style>
+</head>
+<body>
+
+<div id="instruction">
+  これから英字20個を順番にフラッシュカードのように表示しますので、できる限り覚えてください。。書いたり声に出して覚えるのはやめてください。あとでgoogleフォームにて覚えたものを選択してください。準備ができたら「開始」を押してください。
+</div>
+
+<div id="card" class="card"></div>
+<button id="startBtn">開始</button>
+
+<div id="formLink" style="display:none; margin-top:20px;">
+  <a href="https://docs.google.com/forms/d/1UrcZ9VDOtLkyPJXNvHBZOMEjaBBm7-4aYZcFjpuEfd4/viewform" target="_blank">
+    回答フォームへ
+  </a>
+</div>
+
+<script>
+  const allStimuli = [
+    {letter: 'qx', color: '#550000'},
+    {letter: 'jw', color: '#aa0000'},
+    {letter: 'zk', color: '#ff3333'},
+    {letter: 'vb', color: '#ff6666'},
+    {letter: 'fp', color: '#ff9999'},
+    {letter: 'ly', color: '#550000'},
+    {letter: 'hn', color: '#ff6666'},
+    {letter: 'cg', color: '#ff9999'},
+    {letter: 'ut', color: '#ff3333'},
+    {letter: 'ez', color: '#aa0000'},
+    {letter: 'wy', color: '#550000'},
+    {letter: 'jd', color: '#ff6666'},
+    {letter: 'sf', color: '#ff9999'},
+    {letter: 'pj', color: '#ff3333'},
+    {letter: 'rn', color: '#aa0000'},
+    {letter: 'tl', color: '#550000'},
+    {letter: 'hv', color: '#ff3333'},
+    {letter: 'mq', color: '#ff9999'},
+    {letter: 'xc', color: '#ff6666'},
+    {letter: 'zg', color: '#aa0000'}
+  ];
+
+  const startStimuli = allStimuli.slice(0,2); // ab, cd
+  const endStimuli = allStimuli.slice(4,6);   // ij, kl
+  const middleStimuli = allStimuli.filter(s => !startStimuli.includes(s) && !endStimuli.includes(s));
+  
+  // 中間16個をシャッフル
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+  shuffleArray(middleStimuli);
+  
+  const displaySequence = [...startStimuli, ...middleStimuli, ...endStimuli];
+
+  const cardDiv = document.getElementById('card');
+  const startBtn = document.getElementById('startBtn');
+  let current = 0;
+  let intervalId;
+
+  function showNextCard() {
+    if(current < displaySequence.length){
+      const item = displaySequence[current];
+      cardDiv.textContent = item.letter;
+      cardDiv.style.color = item.color;
+      current++;
+    } else {
+      clearInterval(intervalId);
+      cardDiv.textContent = "表示終了！";
+      document.getElementById('formLink').style.display = 'block';
+    }
+  }
+
+  startBtn.addEventListener('click', () => {
+    startBtn.style.display = 'none';
+    showNextCard();
+    intervalId = setInterval(showNextCard, 2000); // 2秒ごとに表示
+  });
+</script>
+
+</body>
+</html>
